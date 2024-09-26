@@ -160,3 +160,73 @@ public static class Operation
     public static readonly IOperation Sqrt = new IOperation.Sqrt();
 }
 ```
+Написанного нами кода будет достаточно, чтобы написать наш первый интерпретатор. Давайте добавим в статический класс Operation новый метод:
+```csharp
+public static class Operation
+{
+    // ...
+    public static double Eval(params IOperation[] ops)
+    {
+        var stack = new Stack<double>();
+        
+        void EvalBinary(Func<double, double, double> func)
+        {
+            // Если в стеке было меньше 2 операндов, будет брошено InvalidOperationException
+            var rhs = stack.Pop();
+            var lhs = stack.Pop();
+            stack.Push(func(lhs, rhs));
+        }
+        
+        void EvalUnary(Func<double, double> func)
+        {
+            // Если в стеке было меньше 1 операнда, будет брошено InvalidOperationException
+            var operand = stack.Pop();
+            stack.Push(func(operand));
+        }
+        
+        foreach (var op in ops)
+        {
+            switch (op)
+            {
+                case IOperation.Put put:
+                    stack.Push(put.Number);
+                    break;
+                case IOperation.Add:
+                    EvalBinary((lhs, rhs) => lhs + rhs);
+                    break;
+                case IOperation.Sub:
+                    EvalBinary((lhs, rhs) => lhs - rhs);
+                    break;
+                case IOperation.Mul:
+                    EvalBinary((lhs, rhs) => lhs * rhs);
+                    break;
+                case IOperation.Div: // Тут потенциально будет брошено исключение DivideByZeroException
+                    EvalBinary((lhs, rhs) => lhs / rhs);
+                    break;
+                case IOperation.Cos:
+                    EvalUnary(Math.Cos);
+                    break;
+                case IOperation.Sin:
+                    EvalUnary(Math.Sin);
+                    break;
+                case IOperation.Tan:
+                    EvalUnary(Math.Tan);
+                    break;
+                case IOperation.Sqrt:
+                    EvalUnary(v =>
+                    {
+                        if (v < 0.0)
+                            throw new ArgumentOutOfRangeException();
+                        return Math.Sqrt(v);
+                    });
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(op));
+            }
+        }
+
+        // Если стек был пуст, будет брошено InvalidOperationException
+        return stack.Pop();
+    }
+}
+```

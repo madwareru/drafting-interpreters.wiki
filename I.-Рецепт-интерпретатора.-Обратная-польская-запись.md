@@ -260,6 +260,22 @@ public class OperationTests
     [Test]
     public void TestImperativeEvaluation()
     {
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Cos), Is.EqualTo(Math.Cos(5)));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sin), Is.EqualTo(Math.Sin(5)));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Tan), Is.EqualTo(Math.Tan(5)));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sqrt), Is.EqualTo(Math.Sqrt(5)));
+
+        Assert.Catch<ArgumentOutOfRangeException>(() => Operation.Eval(Operation.Put(-5), Operation.Sqrt));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Cos));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Sin));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Tan));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Sqrt));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Add));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Sub));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Mul));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Div));
+        Assert.Catch<DivideByZeroException>(() => Operation.Eval(Operation.Put(5), Operation.Put(0), Operation.Div));
+
         Assert.That(
             Operation.Eval(
                 Operation.Put(5), 
@@ -272,12 +288,6 @@ public class OperationTests
             ), 
             Is.EqualTo(48)
         );
-
-        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Add));
-        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Sub));
-        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Mul));
-        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Div));
-        Assert.Catch<DivideByZeroException>(() => Operation.Eval(Operation.Put(5), Operation.Put(0), Operation.Div));
     }
 }
 ```

@@ -192,21 +192,16 @@ public static class Operation
                     stack.Push(put.Number);
                     break;
                 case IOperation.Add:
-                    EvalBinary((lhs, rhs) => lhs + rhs);
+                    EvalBinary((l, r) => l + r);
                     break;
                 case IOperation.Sub:
-                    EvalBinary((lhs, rhs) => lhs - rhs);
+                    EvalBinary((l, r) => l - r);
                     break;
                 case IOperation.Mul:
-                    EvalBinary((lhs, rhs) => lhs * rhs);
+                    EvalBinary((l, r) => l * r);
                     break;
                 case IOperation.Div:
-                    EvalBinary((lhs, rhs) =>
-                    {
-                        if (Math.Abs(rhs) < Double.Epsilon)
-                            throw new DivideByZeroException();
-                        return lhs / rhs;
-                    });
+                    EvalBinary((l, r) => Math.Abs(r) < double.Epsilon ? throw new DivideByZeroException() : l / r);
                     break;
                 case IOperation.Cos:
                     EvalUnary(Math.Cos);
@@ -218,12 +213,7 @@ public static class Operation
                     EvalUnary(Math.Tan);
                     break;
                 case IOperation.Sqrt:
-                    EvalUnary(v =>
-                    {
-                        if (v < 0.0)
-                            throw new ArgumentOutOfRangeException();
-                        return Math.Sqrt(v);
-                    });
+                    EvalUnary(v => v < 0.0 ? throw new ArgumentOutOfRangeException() : Math.Sqrt(v));
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(op));

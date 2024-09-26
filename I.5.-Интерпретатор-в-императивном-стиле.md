@@ -1,0 +1,121 @@
+Написанного нами кода будет достаточно, чтобы написать наш первый интерпретатор. Давайте добавим в статический класс Operation новый метод:
+```csharp
+public static class Operation
+{
+    // ...
+    public static double Eval(params IOperation[] ops)
+    {
+        var stack = new Stack<double>();
+        
+        void EvalBinary(Func<double, double, double> func)
+        {
+            // Если в стеке было меньше 2 операндов, будет брошено InvalidOperationException
+            var rhs = stack.Pop();
+            var lhs = stack.Pop();
+            stack.Push(func(lhs, rhs));
+        }
+        
+        void EvalUnary(Func<double, double> func)
+        {
+            // Если в стеке было меньше 1 операнда, будет брошено InvalidOperationException
+            var operand = stack.Pop();
+            stack.Push(func(operand));
+        }
+        
+        foreach (var op in ops)
+        {
+            switch (op)
+            {
+                case IOperation.Put put:
+                    stack.Push(put.Number);
+                    break;
+                case IOperation.Add:
+                    EvalBinary((l, r) => l + r);
+                    break;
+                case IOperation.Sub:
+                    EvalBinary((l, r) => l - r);
+                    break;
+                case IOperation.Mul:
+                    EvalBinary((l, r) => l * r);
+                    break;
+                case IOperation.Div:
+                    EvalBinary((l, r) => Math.Abs(r) < double.Epsilon ? throw new DivideByZeroException() : l / r);
+                    break;
+                case IOperation.Cos:
+                    EvalUnary(Math.Cos);
+                    break;
+                case IOperation.Sin:
+                    EvalUnary(Math.Sin);
+                    break;
+                case IOperation.Tan:
+                    EvalUnary(Math.Tan);
+                    break;
+                case IOperation.Sqrt:
+                    EvalUnary(v => v < 0.0 ? throw new ArgumentOutOfRangeException() : Math.Sqrt(v));
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(op));
+            }
+        }
+
+        // Если стек был пуст, будет брошено InvalidOperationException
+        return stack.Pop();
+    }
+}
+```
+
+Напишем теперь в нашем Program.cs первый код который должен запустить нашу программу:
+```csharp
+Console.WriteLine(
+    Operation.Eval(
+        Operation.Put(5), 
+        Operation.Put(6), 
+        Operation.Put(5), 
+        Operation.Add, 
+        Operation.Mul, 
+        Operation.Put(7), 
+        Operation.Sub 
+    )
+);
+```
+
+Запустим приложение, если вы не совершили ошибок, в консоли должно быть напечатано число 48.
+
+Время написать наш первый пакет тестов для интерпретатора. Создадим в проекте для тестов новый файл OperationTests.cs и напишем там код следующего содержания:
+```csharp
+public class OperationTests
+{
+    [Test]
+    public void TestImperativeEvaluation()
+    {
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Cos), Is.EqualTo(Math.Cos(5)));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sin), Is.EqualTo(Math.Sin(5)));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Tan), Is.EqualTo(Math.Tan(5)));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sqrt), Is.EqualTo(Math.Sqrt(5)));
+
+        Assert.Catch<ArgumentOutOfRangeException>(() => Operation.Eval(Operation.Put(-5), Operation.Sqrt));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Cos));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Sin));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Tan));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Sqrt));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Add));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Sub));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Mul));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Div));
+        Assert.Catch<DivideByZeroException>(() => Operation.Eval(Operation.Put(5), Operation.Put(0), Operation.Div));
+
+        Assert.That(
+            Operation.Eval(
+                Operation.Put(5), 
+                Operation.Put(6), 
+                Operation.Put(5), 
+                Operation.Add, 
+                Operation.Mul, 
+                Operation.Put(7), 
+                Operation.Sub 
+            ), 
+            Is.EqualTo(48)
+        );
+    }
+}
+```

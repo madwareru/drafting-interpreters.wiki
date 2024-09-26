@@ -69,4 +69,71 @@ var myProgramData = new[] {
 1. Выполнение каждой операции пишется как метод самой операции, при возникновении ошибки кидается исключение
 1. Каждая операция возвращает результат своей работы, который является либо успешным, либо содержит ошибку
 
-В данном туториале мы будем использовать последний способ. Он позволит нам ввести несколько понятий которые будут очень полезны в дальнейших главах
+###  Знакомимся с первыми помощниками. Типы-суммы
+
+Работу интерпретатора сложно представить без абстрактного синтаксического дерева или аналогичной ему структуры, хранящей данные о программе. Обычно эти данные имеют древовидную структуру и представляются с помощью типов-сумм, в случае C# мы обычно имеем ввиду под этим некоторую иерархию типов, унаследованную от общего интерфейса. Так, для обратной польской записи мы имеем необходимость как раз такую иерархию для типов операций. Ниже приведён её код:
+```csharp
+public interface IOperation : IEquatable<IOperation>
+{
+    public class Put : IOperation
+    {
+        public readonly double Number;
+
+        public Put(double number) => Number = number;
+
+        public bool Equals(IOperation other) =>
+            other is Put putOp &&
+            Number.Equals(putOp.Number);
+
+        public override string ToString() => $"Put({Number})";
+    }
+    
+    public class Add : IOperation
+    {
+        public bool Equals(IOperation other) => other is Add;
+        public override string ToString() => "Add";
+    }
+    
+    public class Sub : IOperation
+    {
+        public bool Equals(IOperation other) => other is Sub;
+        public override string ToString() => "Sub";
+    }
+    
+    public class Mul : IOperation
+    {
+        public bool Equals(IOperation other) => other is Mul;
+        public override string ToString() => "Mul";
+    }
+    
+    public class Div : IOperation
+    {
+        public bool Equals(IOperation other) => other is Div;
+        public override string ToString() => "Div";
+    }
+    
+    public class Sin : IOperation
+    {
+        public bool Equals(IOperation other) => other is Sin;
+        public override string ToString() => "Sin";
+    }
+    
+    public class Cos : IOperation
+    {
+        public bool Equals(IOperation other) => other is Cos;
+        public override string ToString() => "Cos";
+    }
+    
+    public class Tan : IOperation
+    {
+        public bool Equals(IOperation other) => other is Tan;
+        public override string ToString() => "Tan";
+    }
+    
+    public class Sqrt : IOperation
+    {
+        public bool Equals(IOperation other) => other is Sqrt;
+        public override string ToString() => "Sqrt";
+    }
+}
+```

@@ -200,8 +200,13 @@ public static class Operation
                 case IOperation.Mul:
                     EvalBinary((lhs, rhs) => lhs * rhs);
                     break;
-                case IOperation.Div: // Тут потенциально будет брошено исключение DivideByZeroException
-                    EvalBinary((lhs, rhs) => lhs / rhs);
+                case IOperation.Div:
+                    EvalBinary((lhs, rhs) =>
+                    {
+                        if (Math.Abs(rhs) < Double.Epsilon)
+                            throw new DivideByZeroException();
+                        return lhs / rhs;
+                    });
                     break;
                 case IOperation.Cos:
                     EvalUnary(Math.Cos);
@@ -246,4 +251,33 @@ Console.WriteLine(
 );
 ```
 
-Запустим приложение, если вы не совершили ошибок, в консоли должно быть напечатано число 48
+Запустим приложение, если вы не совершили ошибок, в консоли должно быть напечатано число 48.
+
+Время написать наш первый пакет тестов для интерпретатора. Создадим в проекте для тестов новый файл OperationTests.cs и напишем там код следующего содержания:
+```csharp
+public class OperationTests
+{
+    [Test]
+    public void TestImperativeEvaluation()
+    {
+        Assert.That(
+            Operation.Eval(
+                Operation.Put(5), 
+                Operation.Put(6), 
+                Operation.Put(5), 
+                Operation.Add, 
+                Operation.Mul, 
+                Operation.Put(7), 
+                Operation.Sub 
+            ), 
+            Is.EqualTo(48)
+        );
+
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Add));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Sub));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Mul));
+        Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Div));
+        Assert.Catch<DivideByZeroException>(() => Operation.Eval(Operation.Put(5), Operation.Put(0), Operation.Div));
+    }
+}
+```

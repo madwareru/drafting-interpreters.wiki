@@ -232,7 +232,7 @@ public static class Operation
 ```
 
 Напишем теперь в нашем Program.cs первый код который должен запустить нашу программу:
-```
+```csharp
 Console.WriteLine(
     Operation.Eval(
         Operation.Put(5), 

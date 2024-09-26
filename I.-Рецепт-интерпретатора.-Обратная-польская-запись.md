@@ -30,6 +30,14 @@ Sub(Mul(5, Add(6, 5)), 7)
 Итак, мы разобрались, что программа на языке с обратной польской записью представляет собой линейный набор простых команд "ассемблера".
 Этот набор команд сам по себе является ни больше ни меньше чем просто данными, которые можно было бы записать как-то так:
 ```csharp
-var myProgramData = new[] { Operation.Put(5), Operation.Put(6), Operation.Put(5), Operation.Add, Operation.Mul, Operation.Put(7), Operation.Sub };
+var myProgramData = new[] { 
+    Operation.Put(5), 
+    Operation.Put(6), 
+    Operation.Put(5), 
+    Operation.Add, 
+    Operation.Mul, 
+    Operation.Put(7), 
+    Operation.Sub 
+};
 ```
 

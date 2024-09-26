@@ -230,3 +230,20 @@ public static class Operation
     }
 }
 ```
+
+Напишем теперь в нашем Program.cs первый код который должен запустить нашу программу:
+```
+Console.WriteLine(
+    Operation.Eval(
+        Operation.Put(5), 
+        Operation.Put(6), 
+        Operation.Put(5), 
+        Operation.Add, 
+        Operation.Mul, 
+        Operation.Put(7), 
+        Operation.Sub 
+    )
+);
+```
+
+Запустим приложение, если вы не совершили ошибок, в консоли должно быть напечатано число 48

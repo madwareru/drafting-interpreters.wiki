@@ -88,17 +88,35 @@ Console.WriteLine(
 
 Но проверять таким образом интерпретатор на работоспособность было бы утомительно. Чтобы проверить все возможные случаи на которые может натолкнуться интерпретатор, нам пришлось бы множество раз переписывать нашу программу и проверять как она будет вести с разными данными на входе. Это не дело и самое время написать наш первый пакет тестов для интерпретатора. Создадим в проекте для тестов новый файл OperationTests.cs и напишем там код следующего содержания:
 ```csharp
+using ReversePolishNotation;
+
+namespace ReversePolishNotationTests;
+
 public class OperationTests
 {
     [Test]
-    public void TestImperativeEvaluation()
+    public void TestBinaryOperationsImperative()
     {
-        Assert.That(Operation.Eval(Operation.Put(5), Operation.Cos), Is.EqualTo(Math.Cos(5)));
-        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sin), Is.EqualTo(Math.Sin(5)));
-        Assert.That(Operation.Eval(Operation.Put(5), Operation.Tan), Is.EqualTo(Math.Tan(5)));
-        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sqrt), Is.EqualTo(Math.Sqrt(5)));
-
-        Assert.Catch<ArgumentOutOfRangeException>(() => Operation.Eval(Operation.Put(-5), Operation.Sqrt));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Put(7), Operation.Add), Is.EqualTo(12).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(9), Operation.Put(7), Operation.Mul), Is.EqualTo(63).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Put(7), Operation.Sub), Is.EqualTo(-2).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(7), Operation.Put(5), Operation.Sub), Is.EqualTo(2).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Put(2), Operation.Div), Is.EqualTo(2.5).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(2), Operation.Put(5), Operation.Div), Is.EqualTo(0.4).Within(0.00001));
+    }
+    
+    [Test]
+    public void TestUnaryOperationsImperative()
+    {
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Cos), Is.EqualTo(Math.Cos(5)).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sin), Is.EqualTo(Math.Sin(5)).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Tan), Is.EqualTo(Math.Tan(5)).Within(0.00001));
+        Assert.That(Operation.Eval(Operation.Put(5), Operation.Sqrt), Is.EqualTo(Math.Sqrt(5)).Within(0.00001));
+    }
+    
+    [Test]
+    public void TestExceptionsImperative()
+    {
         Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Cos));
         Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Sin));
         Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Tan));
@@ -107,8 +125,13 @@ public class OperationTests
         Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Sub));
         Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Mul));
         Assert.Catch<InvalidOperationException>(() => Operation.Eval(Operation.Put(5), Operation.Div));
+        Assert.Catch<ArgumentOutOfRangeException>(() => Operation.Eval(Operation.Put(-5), Operation.Sqrt));
         Assert.Catch<DivideByZeroException>(() => Operation.Eval(Operation.Put(5), Operation.Put(0), Operation.Div));
-
+    }
+    
+    [Test]
+    public void TestImperativeEvaluation()
+    {
         Assert.That(
             Operation.Eval(
                 Operation.Put(5), 
@@ -119,7 +142,51 @@ public class OperationTests
                 Operation.Put(7), 
                 Operation.Sub 
             ), 
-            Is.EqualTo(48)
+            Is.EqualTo(48).Within(0.00001)
+        );
+        
+        Assert.That(
+            Operation.Eval(
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Add, 
+                Operation.Mul
+            ), 
+            Is.EqualTo(8).Within(0.00001)
+        );
+        
+        Assert.That(
+            Operation.Eval(
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Mul, 
+                Operation.Add
+            ), 
+            Is.EqualTo(6).Within(0.00001)
+        );
+        
+        Assert.That(
+            Operation.Eval(
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Sub, 
+                Operation.Sub
+            ), 
+            Is.EqualTo(2).Within(0.00001)
+        );
+        
+        Assert.That(
+            Operation.Eval(
+                Operation.Put(2), 
+                Operation.Put(2), 
+                Operation.Sub, 
+                Operation.Put(2), 
+                Operation.Sub
+            ), 
+            Is.EqualTo(-2).Within(0.00001)
         );
     }
 }

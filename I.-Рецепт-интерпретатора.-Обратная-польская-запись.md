@@ -143,4 +143,20 @@ public interface IOperation : IEquatable<IOperation>
 ```
 
 Здесь мы имеем базовый тип интерфейса для операции, и внутри него вложена иерархия наследников, представляющих собой конкретные операции. 
-Заметим, что наш интерфейс реализует IEquatable<IOperation>, это будет полезно для написания тестов. Перегрузка ToString поможет нам печатать содержимое операций в приятном виде
+Заметим, что наш интерфейс реализует IEquatable<IOperation>, это будет полезно для написания тестов. Перегрузка ToString поможет нам печатать содержимое операций в приятном виде.
+
+Добавим так же вспомогательный класс для более приятной работы с операциями:
+```
+public static class Operation
+{
+    public static IOperation Put(double number) => new IOperation.Put(number);
+    public static readonly IOperation Add = new IOperation.Add();
+    public static readonly IOperation Sub = new IOperation.Sub();
+    public static readonly IOperation Mul = new IOperation.Mul();
+    public static readonly IOperation Div = new IOperation.Div();
+    public static readonly IOperation Sin = new IOperation.Sin();
+    public static readonly IOperation Cos = new IOperation.Cos();
+    public static readonly IOperation Tan = new IOperation.Tan();
+    public static readonly IOperation Sqrt = new IOperation.Sqrt();
+}
+```

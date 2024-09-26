@@ -146,7 +146,7 @@ public interface IOperation : IEquatable<IOperation>
 Заметим, что наш интерфейс реализует IEquatable<IOperation>, это будет полезно для написания тестов. Перегрузка ToString поможет нам печатать содержимое операций в приятном виде.
 
 Добавим так же вспомогательный класс для более приятной работы с операциями:
-```
+```csharp
 public static class Operation
 {
     public static IOperation Put(double number) => new IOperation.Put(number);

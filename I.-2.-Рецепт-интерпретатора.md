@@ -2,13 +2,13 @@
 Этот набор команд сам по себе является ни больше ни меньше чем просто [данными](https://ru.wikipedia.org/wiki/Данные), которые можно было бы записать как-то так:
 ```csharp
 var myProgramData = new[] { 
-    Operation.Put(5), 
-    Operation.Put(6), 
-    Operation.Put(5), 
+    Operation.Put(3), 
+    Operation.Put(4), 
+    Operation.Put(9), 
     Operation.Add, 
     Operation.Mul, 
-    Operation.Put(7), 
-    Operation.Sub 
+    Operation.Put(-7), 
+    Operation.Add 
 };
 ```
 

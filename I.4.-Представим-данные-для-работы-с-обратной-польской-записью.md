@@ -13,18 +13,9 @@ public interface IOperation
         public readonly double Number;
         public Put(double number) => Number = number;
     }
-    
-    public class Add : IOperation
-    {
-    }
-    
-    public class Div : IOperation
-    {
-    }
-
-    public class Sqrt : IOperation
-    {
-    }
+    public class Add : IOperation {}
+    public class Div : IOperation {}
+    public class Sqrt : IOperation {}
 }
 ```
 

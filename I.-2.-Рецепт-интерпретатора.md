@@ -6,9 +6,10 @@ var myProgramData = new[] {
     Operation.Put(4), 
     Operation.Put(9), 
     Operation.Add, 
-    Operation.Mul, 
+    Operation.Div, 
     Operation.Put(-7), 
-    Operation.Add 
+    Operation.Add,
+    Operation.Sqrt
 };
 ```
 

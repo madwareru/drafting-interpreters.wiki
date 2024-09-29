@@ -26,6 +26,12 @@ var a = Operation.Eval(testProgram);
 var b = Operation.Eval(Operation.Put(2), Operation.Put(2), Operation.Add);
 ```
 
+Проанализируем поведение нашего метода. В каких случаях может возникнуть исключительная ситуация? Скорей всего таких случаев будет четыре:
+1. В качестве какой либо из операций пользователь передал `null`. В таком случае нас ждёт встреча с [NullReferenceException](https://learn.microsoft.com/en-us/dotnet/api/system.nullreferenceexception?view=net-8.0)
+1. Сам массив был `null`, результат аналогичный предыдущему пункту
+1. Выполнение какой-то из операций выбросило исключение
+1. Массив операций был пуст, что привело к пустому стеку в конце выполнения метода Eval, а судя по документации метода [Pop](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.stack-1.pop?view=net-8.0) это приводит к [InvalidOperatoionException](https://learn.microsoft.com/en-us/dotnet/api/system.invalidoperationexception?view=net-8.0)
+
 Заметим, что пока что наш код компилироваться не будет, так как у интерфейса IOperation нет метода Eval. Добавим его:
 ```csharp
 public interface IOperation

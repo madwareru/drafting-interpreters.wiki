@@ -53,4 +53,38 @@ public class Put : IOperation
 }
 ```
 
-Проанализируем поведение операции. Тело метода говорит нам дословно, что всё, что делает операция это кладёт на стек очередное число. Почитаем [документацию метода Push](https://learn.microsoft.com/en-us/dotnet/api/System.Collections.Generic.Stack-1.Push?view=net-8.0), упоминаний исключений не встречаем, стало быть, операция всегда отрабатывает успешно, и не приводит к исключительным ситуациям в обычных ситуациях. Но при `null` в `stack` мы всё таки получим `NullPointerException`
+Проанализируем поведение операции. Тело метода говорит нам дословно, что всё, что делает операция это кладёт на стек очередное число. Почитаем [документацию метода Push](https://learn.microsoft.com/en-us/dotnet/api/System.Collections.Generic.Stack-1.Push?view=net-8.0), упоминаний исключений не встречаем, стало быть, операция всегда отрабатывает успешно, и не приводит к исключительным ситуациям в обычных ситуациях. Но при `null` в `stack` мы всё таки получим `NullReferenceException`.
+
+### Реализация операции `Add`
+
+```csharp
+public class Add : IOperation
+{
+    // ...
+    public void Eval(Stack<double> stack)
+    {
+        var rhs = stack.Pop();
+        var lhs = stack.Pop();
+        stack.Push(lhs + rhs);
+    }
+}
+```
+
+Данная операция так же как и предыдущая упадёт с `NullReferenceException` если в `stack` будет `null`, так же она снимает со стека значения, и если на стеке не было достаточно операндов, пользователь получит `InvalidOperationException`. В противном случае результатом операции будет успешно положенная на вершину стека сумма значений операндов двух предыдущих.
+
+### Реализация операции `Div`
+
+```csharp
+public class Div : IOperation
+{
+    // ...
+    public void Eval(Stack<double> stack)
+    {
+        var rhs = stack.Pop();
+        var lhs = stack.Pop();
+        stack.Push(Math.Abs(rhs) < double.Epsilon ? throw new DivideByZeroException() : lhs / rhs);
+    }
+}
+```
+
+Тут мы добавляем немного собственной семантики. В случае с C# при делении вещественных значений на ноль исключение не падает, вместо этого значение становится `NaN`. Нас это не устраивает, поэтому мы в такой ситуации форсируем выбрасывание исключения [DivideByZeroException ](https://learn.microsoft.com/en-us/dotnet/api/system.dividebyzeroexception?view=net-8.0)

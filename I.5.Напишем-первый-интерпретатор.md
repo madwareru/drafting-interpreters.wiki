@@ -87,4 +87,20 @@ public class Div : IOperation
 }
 ```
 
-Тут мы добавляем немного собственной семантики. В случае с C# при делении вещественных значений на ноль исключение не падает, вместо этого значение становится [PositiveInfinity](https://learn.microsoft.com/en-us/dotnet/api/system.double.positiveinfinity?view=net-8.0#system-double-positiveinfinity) или [NegativeInfinity](https://learn.microsoft.com/en-us/dotnet/api/system.double.negativeinfinity?view=net-8.0) в зависимости от знака в числителе. Нас это не устраивает в нашем калькуляторе, поэтому мы в такой ситуации форсируем выбрасывание исключения [DivideByZeroException ](https://learn.microsoft.com/en-us/dotnet/api/system.dividebyzeroexception?view=net-8.0). В остальном исключительные ситуации всё те же что и в случае с операцией `Add`.
+Тут мы добавляем немного собственной семантики. В случае с C# при делении вещественных значений на ноль исключение не падает, вместо этого значение становится [PositiveInfinity](https://learn.microsoft.com/en-us/dotnet/api/system.double.positiveinfinity?view=net-8.0#system-double-positiveinfinity) или [NegativeInfinity](https://learn.microsoft.com/en-us/dotnet/api/system.double.negativeinfinity?view=net-8.0) в зависимости от знака в числителе. Нас это не устраивает в нашем калькуляторе, поэтому мы в такой ситуации форсируем выбрасывание исключения [DivideByZeroException](https://learn.microsoft.com/en-us/dotnet/api/system.dividebyzeroexception?view=net-8.0). В остальном исключительные ситуации всё те же что и в случае с операцией `Add`.
+
+### Реализация операции `Sqrt`
+
+```csharp
+public class Sqrt : IOperation
+{
+    // ...
+    public void Eval(Stack<double> stack)
+    {
+        var operand = stack.Pop();
+        stack.Push(operand < 0.0 ? throw new ArgumentOutOfRangeException() : Math.Sqrt(operand));
+    }
+}
+```
+
+Так же как и в случае с `Div`, мы добавляем немного своего поведения. В случае C# взятие квадратного корня приводит к получению [NaN](https://learn.microsoft.com/en-us/dotnet/api/system.double.nan?view=net-8.0), мы же вместо этого бросаем исключение [ArgumentOutOfRangeException](https://learn.microsoft.com/en-us/dotnet/api/system.argumentoutofrangeexception?view=net-8.0)

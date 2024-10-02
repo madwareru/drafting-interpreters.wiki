@@ -126,6 +126,14 @@ public static class Result
 public static class Operation
 {
     // ...
+    private static IResult<Stack<double>, IError> SizeAtLeast(this Stack<double> stack, int expectedCount) => 
+        stack.Count < expectedCount
+            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, stack.Count))
+            : Result.Ok<Stack<double>, IError>(stack);
+
+    public static IResult<double, IError> GetResult(this Stack<double> stack) =>
+        stack.SizeAtLeast(1).Map(st => st.Pop());
+
     public static IResult<double, IError> Eval(params IOperation[] operations)
     {
         var stack = Result.Ok<Stack<double>, IError>(new());
@@ -144,12 +152,18 @@ public static class Operation
 public static class Operation
 {
     // ...
+    private static IResult<Stack<double>, IError> SizeAtLeast(this Stack<double> stack, int expectedCount) => 
+        stack.Count < expectedCount
+            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, stack.Count))
+            : Result.Ok<Stack<double>, IError>(stack);
+
+    public static IResult<double, IError> GetResult(this Stack<double> stack) =>
+        stack.SizeAtLeast(1).Map(st => st.Pop());
+
     public static IResult<double, IError> Eval(params IOperation[] operations) =>
         operations
             .Aggregate(Result.Ok<Stack<double>, IError>(new()), (current, op) => current.FlatMap(op.Eval))
-            .FlatMap(st => st.Count == 0
-                ? Result.Err<double, IError>(Error.FailedToGetResultFromAStack)
-                : Result.Ok<double, IError>(st.Pop()));
+            .FlatMap(GetResult);
 }
 ```
 

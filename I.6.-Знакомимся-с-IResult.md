@@ -152,3 +152,63 @@ public static class Operation
                 : Result.Ok<double, IError>(st.Pop()));
 }
 ```
+
+Теперь, чтобы код компилировался, нам нужно написать новый вариант метода для интерфейса IOperation. В отличие от предыдущей реализации, потренируемся ещё немного в написании кода с паттерн матчингом, удалим метод у интерфейса и введём вместо него метод-расширение:
+```csharp
+public static class Operation
+{
+    // ...
+    private static IResult<Stack<double>, IError> Eval(this IOperation operation, Stack<double> stack)
+    {
+        IResult<Stack<double>, IError> CheckOperandCount(Stack<double> st, int expectedCount) => 
+            st.Count < expectedCount
+                ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, st.Count))
+                : Result.Ok<Stack<double>, IError>(st);
+
+        return operation switch
+        {
+            IOperation.Put put => CheckOperandCount(stack, 0)
+                .FlatMap(st =>
+                {
+                    st.Push(put.Number); 
+                    return Result.Ok<Stack<double>, IError>(st);
+                }),
+            IOperation.Add => CheckOperandCount(stack, 2)
+                .FlatMap(st =>
+                {
+                    var rhs = stack.Pop();
+                    var lhs = stack.Pop();
+                    st.Push(lhs + rhs);
+
+                    return Result.Ok<Stack<double>, IError>(st);
+                }),
+            IOperation.Div => CheckOperandCount(stack, 2)
+                .FlatMap(st =>
+                {
+                    var rhs = st.Pop();
+                    var lhs = st.Pop();
+
+                    if (Math.Abs(rhs) < double.Epsilon)
+                        return Result.Err<Stack<double>, IError>(Error.DivisionByZero);
+                    
+                    st.Push(lhs / rhs);
+                    
+                    return Result.Ok<Stack<double>, IError>(st);
+                }),
+            IOperation.Sqrt => CheckOperandCount(stack, 1)
+                .FlatMap(st =>
+                {
+                    var operand = st.Pop();
+                    
+                    if (operand < 0.0)
+                        return Result.Err<Stack<double>, IError>(Error.SqrtOfANegativeNumber);
+                    
+                    st.Push(Math.Sqrt(operand));
+                    
+                    return Result.Ok<Stack<double>, IError>(st);
+                }),
+            _ => throw new ArgumentOutOfRangeException(nameof(operation))
+        };
+    }
+}
+```

@@ -145,19 +145,11 @@ public static class Operation
 }
 ```
 
-или после пары подсказок IDE вариант для любителей one liner'ов в expression стиле (выбирайте что вам больше по душе на ваш вкус):
+Как можно заметить, объём самого метода не вырос, но понадобилось ввести пару вспомогательных методов-расширений. Тем не менее, они ещё послужат нам добрую службу в дальнейшем, так что это можно считать как минусом, так и плюсом. Можно так же прислушаться к подсказкам IDE и превратить наш метод в one liner в expression стиле (выбирайте что вам больше по душе на ваш вкус):
 ```csharp
 public static class Operation
 {
     // ...
-    private static IResult<Stack<double>, IError> SizeAtLeast(this Stack<double> stack, int expectedCount) => 
-        stack.Count < expectedCount
-            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, stack.Count))
-            : Result.Ok<Stack<double>, IError>(stack);
-
-    public static IResult<double, IError> GetResult(this Stack<double> stack) =>
-        stack.SizeAtLeast(1).Map(st => st.Pop());
-
     public static IResult<double, IError> Eval(params IOperation[] operations) =>
         operations
             .Aggregate(Result.Ok<Stack<double>, IError>(new()), (current, op) => current.FlatMap(op.Eval))

@@ -11,13 +11,19 @@ public interface IResult<T, TError>
     public class Ok : IResult<T, TError>
     {
         public readonly T Value;
-        protected Ok(T value) => Value = value;
+        public Ok(T value) => Value = value;
     }
     public class Err : IResult<T, TError>
     {
         public readonly TError Error;
-        protected Err(TError error) => Error = error;
+        public Err(TError error) => Error = error;
     }
+}
+
+public static class Result
+{
+    public static IResult<T, TError> Ok<T, TError>(T value) => new IResult<T, TError>.Ok(value);
+    public static IResult<T, TError> Err<T, TError>(TError error) => new IResult<T, TError>.Err(error);
 }
 ```
 

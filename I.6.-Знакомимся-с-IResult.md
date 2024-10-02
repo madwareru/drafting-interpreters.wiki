@@ -142,14 +142,14 @@ public static class Operation
 }
 ```
 
-Как можно заметить, объём самого метода не вырос, но понадобилось ввести вспомогательный методов-расширение. Тем не менее, наш код стал от этого строже и понятнее в смысле своего поведения. Можно так же прислушаться к подсказкам IDE и превратить наш метод в one liner в expression стиле (выбирайте что вам больше по душе на ваш вкус):
+Как можно заметить, объём самого метода не вырос, но понадобилось ввести вспомогательный метод-расширение. Тем не менее, наш код стал от этого строже и понятнее в смысле своего поведения. Можно так же прислушаться к подсказкам IDE и превратить наш метод в one liner в expression стиле (выбирайте что вам больше по душе на ваш вкус):
 ```csharp
 public static class Operation
 {
     // ...
     public static IResult<double, IError> Eval(params IOperation[] operations) =>
         operations
-            .Aggregate(Result.Ok<Stack<double>, IError>(new()), (current, op) => current.FlatMap(op.Eval))
+            .Aggregate(Result.Ok<Stack<double>, IError>(new()), (acc, op) => acc.FlatMap(op.Eval))
             .FlatMap(GetResult);
 }
 ```

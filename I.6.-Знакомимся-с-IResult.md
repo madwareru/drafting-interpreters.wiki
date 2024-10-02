@@ -121,7 +121,7 @@ public static class Result
 
 ### Модифицируем метод Eval
 
-Итак, изменим сигнатуру нашего метода в статическом классе `Operation` и перепишем его для возврата `IResult<double, IError>`:
+Изменим сигнатуру нашего метода-расширения для массива операций в статическом классе `Operation` для возврата `IResult<double, IError>` и перепишем его:
 ```csharp
 public static class Operation
 {

@@ -186,18 +186,17 @@ public static class Operation
                 {
                     var rhs = st.Pop();
                     var lhs = st.Pop();
-
                     return Math.Abs(rhs) < double.Epsilon 
-                        ? Result.Err<Stack<double>, IError>(Error.DivisionByZero) : 
-                        PutNumber(st, lhs / rhs);
+                        ? Result.Err<Stack<double>, IError>(Error.DivisionByZero) 
+                        : PutNumber(st, lhs / rhs);
                 }),
             IOperation.Sqrt => CheckOperandCount(stack, 1)
                 .FlatMap(st =>
                 {
                     var operand = st.Pop();
-                    return operand < 0.0 ? 
-                        Result.Err<Stack<double>, IError>(Error.SqrtOfANegativeNumber) : 
-                        PutNumber(st, Math.Sqrt(operand));
+                    return operand < 0.0 
+                        ? Result.Err<Stack<double>, IError>(Error.SqrtOfANegativeNumber)
+                        : PutNumber(st, Math.Sqrt(operand));
                 }),
             _ => throw new ArgumentOutOfRangeException(nameof(operation))
         };

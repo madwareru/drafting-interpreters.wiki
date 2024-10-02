@@ -126,13 +126,10 @@ public static class Result
 public static class Operation
 {
     // ...
-    private static IResult<Stack<double>, IError> SizeAtLeast(this Stack<double> stack, int expectedCount) => 
-        stack.Count < expectedCount
-            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, stack.Count))
-            : Result.Ok<Stack<double>, IError>(stack);
-
     public static IResult<double, IError> GetResult(this Stack<double> stack) =>
-        stack.SizeAtLeast(1).Map(st => st.Pop());
+        stack.Count >= 1
+            ? Result.Ok<double, IError>(stack.Pop())
+            : Result.Err<double, IError>(Error.FailedToGetResultFromAStack);
 
     public static IResult<double, IError> Eval(params IOperation[] operations)
     {
@@ -162,6 +159,11 @@ public static class Operation
 public static class Operation
 {
     // ...
+    private static IResult<Stack<double>, IError> SizeAtLeast(this Stack<double> stack, int expectedCount) => 
+        stack.Count < expectedCount
+            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, stack.Count))
+            : Result.Ok<Stack<double>, IError>(stack);
+
     private static IResult<Stack<double>, IError> PutNumber(this Stack<double> st, double number)
     {
         st.Push(number);

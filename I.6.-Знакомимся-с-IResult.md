@@ -129,16 +129,26 @@ public static class Operation
     public static IResult<double, IError> Eval(params IOperation[] operations)
     {
         var stack = Result.Ok<Stack<double>, IError>(new());
-        foreach (var op in operations)
-        {
+        foreach (var op in operations) 
             stack = stack.FlatMap(st => op.Eval(st));
-            if (stack is not IResult<Stack<double>, IError>.Ok)
-                break;
-        }
-        
+
         return stack.FlatMap(st => st.Count == 0
             ? Result.Err<double, IError>(Error.FailedToGetResultFromAStack)
             : Result.Ok<double, IError>(st.Pop()));
     }
+}
+```
+
+или после пары подсказок IDE вариант для любителей one liner'ов в expression стиле (выбирайте что вам больше по душе на ваш вкус):
+```csharp
+public static class Operation
+{
+    // ...
+    public static IResult<double, IError> Eval(params IOperation[] operations) =>
+        operations
+            .Aggregate(Result.Ok<Stack<double>, IError>(new()), (current, op) => current.FlatMap(op.Eval))
+            .FlatMap(st => st.Count == 0
+                ? Result.Err<double, IError>(Error.FailedToGetResultFromAStack)
+                : Result.Ok<double, IError>(st.Pop()));
 }
 ```

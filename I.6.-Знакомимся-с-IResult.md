@@ -158,48 +158,46 @@ public static class Operation
 public static class Operation
 {
     // ...
-   private static IResult<Stack<double>, IError> Eval(this IOperation operation, Stack<double> stack)
+    private static IResult<Stack<double>, IError> CheckOperandCount(this Stack<double> st, int expectedCount) => 
+        st.Count < expectedCount
+            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, st.Count))
+            : Result.Ok<Stack<double>, IError>(st);
+    
+    private static IResult<Stack<double>, IError> PutNumber(this Stack<double> st, double number)
     {
-        IResult<Stack<double>, IError> CheckOperandCount(Stack<double> st, int expectedCount) => 
-            st.Count < expectedCount
-                ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, st.Count))
-                : Result.Ok<Stack<double>, IError>(st);
+        st.Push(number);
+        return Result.Ok<Stack<double>, IError>(st);
+    }
 
-        IResult<Stack<double>, IError> PutNumber(Stack<double> st, double number)
+    private static IResult<Stack<double>, IError> Eval(this IOperation operation, Stack<double> stack) =>
+        operation switch
         {
-            st.Push(number);
-            return Result.Ok<Stack<double>, IError>(st);
-        }
-
-        return operation switch
-        {
-            IOperation.Put put => PutNumber(stack, put.Number),
-            IOperation.Add => CheckOperandCount(stack, 2)
+            IOperation.Put put => stack.PutNumber(put.Number),
+            IOperation.Add => stack.CheckOperandCount(2)
                 .FlatMap(st =>
                 {
                     var rhs = st.Pop();
                     var lhs = st.Pop();
-                    return PutNumber(st, lhs + rhs);
+                    return st.PutNumber(lhs + rhs);
                 }),
-            IOperation.Div => CheckOperandCount(stack, 2)
+            IOperation.Div => stack.CheckOperandCount(2)
                 .FlatMap(st =>
                 {
                     var rhs = st.Pop();
                     var lhs = st.Pop();
                     return Math.Abs(rhs) < double.Epsilon 
                         ? Result.Err<Stack<double>, IError>(Error.DivisionByZero) 
-                        : PutNumber(st, lhs / rhs);
+                        : st.PutNumber(lhs / rhs);
                 }),
-            IOperation.Sqrt => CheckOperandCount(stack, 1)
+            IOperation.Sqrt => stack.CheckOperandCount(1)
                 .FlatMap(st =>
                 {
                     var operand = st.Pop();
                     return operand < 0.0 
                         ? Result.Err<Stack<double>, IError>(Error.SqrtOfANegativeNumber)
-                        : PutNumber(st, Math.Sqrt(operand));
+                        : st.PutNumber(Math.Sqrt(operand));
                 }),
             _ => throw new ArgumentOutOfRangeException(nameof(operation))
         };
-    }
 }
 ```

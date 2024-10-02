@@ -55,7 +55,7 @@ switch(myResult)
 3. Взять квадратный корень от отрицательного числа.
 
 Создадим в проекте нашего интерпретатора новый файл `IError.cs` и оформим это там следующим образом:
-```
+```csharp
 public interface IError
 {
     public class NotEnoughOperandsOnAStack : IError

@@ -170,29 +170,24 @@ public static class Operation
 public static class Operation
 {
     // ...
-    private static IResult<Stack<double>, IError> CheckOperandCount(this Stack<double> st, int expectedCount) => 
-        st.Count < expectedCount
-            ? Result.Err<Stack<double>, IError>(Error.NotEnoughOperandsOnAStack(expectedCount, st.Count))
-            : Result.Ok<Stack<double>, IError>(st);
-    
     private static IResult<Stack<double>, IError> PutNumber(this Stack<double> st, double number)
     {
         st.Push(number);
         return Result.Ok<Stack<double>, IError>(st);
     }
 
-    private static IResult<Stack<double>, IError> Eval(this IOperation operation, Stack<double> stack) =>
+    public static IResult<Stack<double>, IError> Eval(this IOperation operation, Stack<double> stack) =>
         operation switch
         {
             IOperation.Put put => stack.PutNumber(put.Number),
-            IOperation.Add => stack.CheckOperandCount(2)
+            IOperation.Add => stack.SizeAtLeast(2)
                 .FlatMap(st =>
                 {
                     var rhs = st.Pop();
                     var lhs = st.Pop();
                     return st.PutNumber(lhs + rhs);
                 }),
-            IOperation.Div => stack.CheckOperandCount(2)
+            IOperation.Div => stack.SizeAtLeast(2)
                 .FlatMap(st =>
                 {
                     var rhs = st.Pop();
@@ -201,7 +196,7 @@ public static class Operation
                         ? Result.Err<Stack<double>, IError>(Error.DivisionByZero) 
                         : st.PutNumber(lhs / rhs);
                 }),
-            IOperation.Sqrt => stack.CheckOperandCount(1)
+            IOperation.Sqrt => stack.SizeAtLeast(1)
                 .FlatMap(st =>
                 {
                     var operand = st.Pop();

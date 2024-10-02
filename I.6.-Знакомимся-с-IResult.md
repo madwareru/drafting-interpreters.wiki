@@ -88,4 +88,57 @@ public static class Error
 }
 ```
 
+### Немного сахара для лучших результатов
+
+Перед тем как менять код интерпретации, введём ещё несколько улучшений для нашего типа. Напишем пару методов-расширений в статическом классе `Result`:
+```csharp
+public static class Result
+{
+    // ...
+    public static IResult<T1, TError> Map<T0, T1, TError>(
+        this IResult<T0, TError> result, 
+        Func<T0, T1> mapping
+    ) => result switch
+    {
+        IResult<T0, TError>.Ok ok => Ok<T1, TError>(mapping(ok.Value)),
+        IResult<T0, TError>.Err err => Err<T1, TError>(err.Error),
+        _ => throw new ArgumentOutOfRangeException()
+    };
+    
+    public static IResult<T1, TError> FlatMap<T0, T1, TError>(
+        this IResult<T0, TError> result, 
+        Func<T0, IResult<T1, TError>> mapping
+    ) => result switch
+    {
+        IResult<T0, TError>.Ok ok => mapping(ok.Value),
+        IResult<T0, TError>.Err err => Err<T1, TError>(err.Error),
+        _ => throw new ArgumentOutOfRangeException()
+    };
+}
+```
+
+Эти два метода позволят нам работать с нашим типом данных на манер Linq. Метод Map аналогичен методу Select, он в случае если в результате лежит Ok, берёт его значение типа `T0` и проецирует его на значение типа `T1`. Метод же FlatMap позволяет выстраивать цепочки вычислений, которые прерываются на первом вхождении результата. Сейчас посмотрим как эти методы работают на практике.
+
 ### Модифицируем метод Eval
+
+Итак, изменим сигнатуру нашего метода в статическом классе `Operation` и перепишем его для возврата `IResult<double, IError>`:
+```csharp
+public static class Operation
+{
+    // ...
+    public static IResult<double, IError> Eval(params IOperation[] operations)
+    {
+        var stack = Result.Ok<Stack<double>, IError>(new());
+        foreach (var op in operations)
+        {
+            stack = stack.FlatMap(st => op.Eval(st));
+            if (stack is not IResult<Stack<double>, IError>.Ok)
+                break;
+        }
+        
+        return stack.FlatMap(st => st.Count == 0
+            ? Result.Err<double, IError>(Error.FailedToGetResultFromAStack)
+            : Result.Ok<double, IError>(st.Pop()));
+    }
+}
+```

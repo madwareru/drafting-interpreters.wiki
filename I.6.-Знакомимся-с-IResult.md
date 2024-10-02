@@ -204,7 +204,7 @@ public static class Operation
 ```
 
 Отметим забавный факт, что теперь мы, помимо прочего, можем писать наши программы для обратной польской записи в таком виде:
-```
+```csharp
 var testResult = Result.Ok<Stack<double>, IError>(new())
     .FlatMap(st => Operation.Put(256).Eval(st))
     .FlatMap(st => Operation.Put(7).Eval(st))

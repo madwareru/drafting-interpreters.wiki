@@ -140,9 +140,7 @@ public static class Operation
         foreach (var op in operations) 
             stack = stack.FlatMap(st => op.Eval(st));
 
-        return stack.FlatMap(st => st.Count == 0
-            ? Result.Err<double, IError>(Error.FailedToGetResultFromAStack)
-            : Result.Ok<double, IError>(st.Pop()));
+        return stack.GetResult();
     }
 }
 ```
